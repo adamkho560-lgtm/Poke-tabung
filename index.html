@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6c945">
+<title>PokéTabungan — Petualangan Menabung</title>
+<style>
+:root{--ink:#29233b;--muted:#746d83;--yellow:#ffd84d;--red:#ed5b55;--blue:#6cc8e8;--green:#62c58b;--paper:#fffdf6;--line:#eee6d5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff4c8,#e7f8ff 55%,#f5eaff);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:22px 15px 55px}.hero{background:var(--yellow);border:4px solid var(--ink);border-radius:26px;padding:20px;box-shadow:7px 7px 0 var(--ink);display:flex;align-items:center;gap:16px}
+.logo{font-size:54px;filter:drop-shadow(2px 3px 0 #fff)}h1{font-size:clamp(25px,5vw,38px);margin:0}.hero p{margin:4px 0 0}.tag{font-size:12px;font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:4px 10px;display:inline-block;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:17px;box-shadow:4px 4px 0 var(--ink)}.wide{grid-column:1/-1}h2{font-size:20px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.pokemon{display:flex;align-items:center;gap:14px;min-height:112px}.poke-art{width:100px;height:100px;object-fit:contain;image-rendering:pixelated;background:#f4f7ff;border:2px dashed #b7a9d5;border-radius:18px;padding:5px}.poke-art.jump{animation:pokeJump .72s ease-in-out 2}@keyframes pokeJump{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-24px) rotate(-8deg)}45%{transform:translateY(0) rotate(5deg)}65%{transform:translateY(-12px) rotate(-4deg)}85%{transform:translateY(0) rotate(0)}}
+.adventure{background:linear-gradient(135deg,#eaf9ff,#f5edff);border:2px solid #c8b9e5;border-radius:16px;padding:14px;overflow:hidden}.mapline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;position:relative;margin:16px 0 8px}.mapline:before{content:'';position:absolute;left:9%;right:9%;top:22px;height:7px;background:#d4c9e7;border-radius:9px;z-index:0}.checkpoint{position:relative;z-index:1;text-align:center;font-size:12px;font-weight:800}.checkpoint .node{width:48px;height:48px;margin:0 auto 7px;border:3px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:23px;box-shadow:2px 2px 0 var(--ink)}.checkpoint.done .node{background:#a9edbd}.checkpoint.current .node{background:#ffe078;animation:nodePulse 1.3s infinite alternate}@keyframes nodePulse{to{transform:scale(1.1);box-shadow:0 0 0 6px #ffe07855}}.poke-name{font-weight:900;font-size:20px}.hint,.small{font-size:13px;color:var(--muted)}.meter{height:22px;background:#e8e3ef;border:2px solid var(--ink);border-radius:20px;overflow:hidden;margin:9px 0}.fill{height:100%;width:0;background:linear-gradient(90deg,#65d49a,#b7ed71);transition:width .65s ease;border-radius:20px}.bonus{background:#fff0d8}.bonus .fill{background:linear-gradient(90deg,#ffad45,#ffda67)}
+label{font-weight:750;font-size:13px;display:block;margin:9px 0 5px}input,button{font:inherit}input[type=text],input[type=number],input[type=password],input[type=date]{width:100%;padding:11px 12px;border:2px solid #cfc5dd;border-radius:12px;background:white;color:var(--ink);min-width:0}
+button{border:2px solid var(--ink);border-radius:12px;padding:11px 14px;background:var(--yellow);font-weight:850;color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}button:active{transform:translate(2px,2px);box-shadow:none}button.secondary{background:#fff}button.danger{background:#ffd9d7}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{background:#fff4ce}td:last-child{text-align:right}.empty{text-align:center;padding:22px;color:var(--muted)}.pill{display:inline-block;border-radius:30px;background:#e8f8ed;padding:3px 9px;font-size:12px;font-weight:800}
+#notice{min-height:24px;font-weight:800;color:#28794e}.scan-preview{max-width:100%;max-height:230px;display:none;margin-top:10px;border-radius:12px;border:2px solid var(--line)}.lock{max-width:440px;margin:70px auto}.hidden{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.hero{align-items:flex-start}.logo{font-size:42px}.pokemon{gap:10px}.poke-art{width:82px;height:82px}table{font-size:12px}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<div id="lockScreen" class="wrap lock card hidden">
+<h2>🔒 PokéTabungan terkunci</h2><p class="small">Masukkan PIN pribadi untuk membuka tabungan di perangkat ini.</p>
+<label>PIN</label><input id="pinIn" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+<div class="actions"><button id="unlockBtn">Buka tabungan</button></div><p id="lockMsg" class="small"></p>
+</div>
+<main id="app" class="wrap">
+<header class="hero"><div class="logo">⚡</div><div><h1>PokéTabungan</h1><p>Setiap koin membawamu selangkah lebih dekat ke target!</p><span class="tag">PETUALANGAN MENABUNG</span></div></header>
+<div class="grid">
+<section class="card">
+<h2>👤 Profil & target</h2>
+<label>Nama penabung</label><input id="owner" type="text" placeholder="Contoh: Ash">
+<label>Target tabungan (Rp)</label><input id="target" type="number" min="1" placeholder="Contoh: 500000">
+<div class="actions"><button id="saveProfile">Simpan profil</button></div>
+<p class="small">Data tersimpan di browser/perangkat ini saja, bukan dibagikan ke pengguna web lain.</p>
+</section>
+<section class="card">
+<h2>🏆 Pokémon penyemangat</h2>
+<div class="pokemon"><img id="pokeImg" class="poke-art" alt="Pokémon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"><div><div class="poke-name" id="pokeName">Pikachu</div><div id="pokeMessage">Ayo mulai menabung!</div><div class="small" id="stage">Tahap 1</div></div></div>
+<p class="small">Pokémon berganti setiap target utama tercapai. Gambar Pokémon memerlukan internet.</p>
+</section>
+<section class="card wide">
+<h2>📈 Progres tabungan</h2>
+<div class="row"><div><div class="small">Total terkumpul</div><div style="font-size:27px;font-weight:950" id="total">Rp0</div></div><div><div class="small">Sisa menuju target</div><div style="font-size:23px;font-weight:900" id="remaining">Rp0</div></div></div>
+<div class="meter"><div id="progress" class="fill"></div></div><div class="row small"><span id="progressText">0% dari target</span><span id="targetText" style="text-align:right">Target: Rp0</span></div>
+<div class="bonus" style="padding:12px;border-radius:14px;margin-top:16px"><b>🌟 Bar bonus — tabungan melebihi target</b><div class="meter"><div id="bonusProgress" class="fill"></div></div><div class="small" id="bonusText">Bonus akan terisi setelah target utama penuh.</div></div>
+</section>
+
+<section class="card wide">
+<h2>🗺️ Peta petualangan</h2>
+<div class="adventure">
+  <div class="row"><b id="mapRoute">Rute 1</b><span id="mapStatus" class="small" style="text-align:right">Ayo mulai perjalanan!</span></div>
+  <div class="mapline" id="mapLine">
+    <div class="checkpoint"><div class="node">🏕️</div>Mulai</div>
+    <div class="checkpoint"><div class="node">🌲</div>25%</div>
+    <div class="checkpoint"><div class="node">🌉</div>50%</div>
+    <div class="checkpoint"><div class="node">⛰️</div>75%</div>
+    <div class="checkpoint"><div class="node">🏆</div>Target!</div>
+  </div>
+  <div class="small" id="mapHint">Setiap tabungan bertambah, kamu semakin dekat dengan pos berikutnya.</div>
+</div>
+</section>
+
+<section class="card">
+<h2>➕ Catat tabungan</h2>
+<label>Jumlah (Rp)</label><input id="amount" type="number" min="1" placeholder="Contoh: 10000">
+<label>Tanggal</label><input id="date" type="date">
+<label>Catatan</label><input id="note" type="text" placeholder="Contoh: uang jajan disisihkan">
+<div class="actions"><button id="add">Masukkan ke tabel</button></div><p id="notice" aria-live="polite"></p>
+</section>
+<section class="card">
+<h2>📷 Foto buku tabungan</h2>
+<p class="small">Ambil foto dengan kamera atau pilih gambar dari galeri. OCR mencoba membaca teks di foto; periksa hasilnya sebelum mencatat.</p>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<img id="preview" class="scan-preview" alt="Pratinjau foto buku tabungan">
+<div class="actions"><button id="scan" class="secondary">Baca teks foto (OCR)</button></div>
+<label>Hasil pembacaan / jumlah yang ingin dicatat</label><input id="ocrText" type="text" placeholder="Hasil OCR akan muncul di sini">
+<div class="actions"><button id="useOcr">Gunakan angka terbesar sebagai jumlah</button></div>
+<p class="small">OCR berjalan di perangkat melalui pustaka yang dimuat dari internet. Foto tidak dikirim ke server tabungan ini.</p>
+</section>
+<section class="card wide">
+<div class="row"><h2 style="margin:0">📒 Riwayat tabungan</h2><span class="small" id="count" style="text-align:right">0 catatan</span></div>
+<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Tanggal</th><th>Catatan</th><th>Jumlah</th><th></th></tr></thead><tbody id="entries"><tr><td colspan="4" class="empty">Belum ada catatan. Yuk mulai menabung!</td></tr></tbody></table></div>
+<div class="actions"><button id="export" class="secondary">Unduh cadangan data</button><button id="importBtn" class="secondary">Pulihkan cadangan</button><input id="importFile" type="file" accept="application/json" class="hidden"><button id="clear" class="danger">Hapus semua data</button></div>
+</section>
+<section class="card wide">
+<h2>🔐 Privasi tabungan</h2><p class="small">Semua profil dan transaksi disimpan memakai penyimpanan lokal browser (localStorage). Tidak ada login, server, atau sinkronisasi dengan orang lain. Jika browser/perangkat diganti atau data browser dihapus, data bisa hilang—unduh cadangan secara berkala.</p>
+<label>Buat / ganti PIN (opsional)</label><input id="newPin" type="password" inputmode="numeric" placeholder="PIN minimal 4 angka">
+<div class="actions"><button id="setPin">Simpan PIN</button><button id="removePin" class="secondary">Matikan PIN</button></div><p class="small">PIN hanya pengunci sederhana di perangkat ini, bukan enkripsi kuat. Jangan gunakan PIN penting.</p>
+</section>
+</div>
+</main>
+<script>
+const KEY='poketabungan_v1';
+const pokemon=[{id:25,name:'Pikachu'},{id:1,name:'Bulbasaur'},{id:4,name:'Charmander'},{id:7,name:'Squirtle'},{id:133,name:'Eevee'},{id:39,name:'Jigglypuff'},{id:150,name:'Mewtwo'}];
+let data=load();
+function fresh(){return {owner:'',target:0,entries:[],pin:''}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Math.max(0,Number(n)||0).toLocaleString('id-ID');
+const total=()=>data.entries.reduce((s,e)=>s+Number(e.amount||0),0);
+function currentPokemon(){let idx=data.target>0?Math.floor(total()/data.target):0;return pokemon[idx%pokemon.length]}
+function renderMap(){
+ let sum=total(),target=Number(data.target)||0;
+ let route=target?Math.max(1,Math.ceil(sum/target)):1;
+ let progress=target?(sum===0?0:(((sum-1)%target)+1)/target*100):0;
+ let stops=[0,25,50,75,100];
+ $('mapRoute').textContent='Rute '+route;
+ $('mapStatus').textContent=target?Math.floor(progress)+'% menuju target berikutnya':'Atur target untuk membuka peta';
+ $('mapHint').textContent=target?(progress>=100?'🏆 Rute selesai! Kamu berhasil mencapai target. Siap untuk petualangan berikutnya!':'Terus kumpulkan koin untuk melewati semua pos dan mencapai hadiah!'):'Masukkan target tabungan agar peta petualangan dimulai.';
+ $('mapLine').innerHTML='';
+ stops.forEach((n,i)=>{
+   let done=progress>=n, current=!done && (i===0 || progress>stops[i-1]);
+   let item=document.createElement('div');item.className='checkpoint'+(done?' done':'')+(current?' current':'');
+   let node=document.createElement('div');node.className='node';node.textContent=done?'⭐':['🏕️','🌲','🌉','⛰️','🏆'][i];
+   let label=document.createElement('div');label.textContent=['Mulai','25%','50%','75%','Target!'][i];
+   item.append(node,label);$('mapLine').appendChild(item);
+ });
+}
+function render(){
+ $('owner').value=data.owner;$('target').value=data.target||'';
+ let sum=total(),target=Number(data.target)||0,pct=target?Math.min(100,sum/target*100):0,bonus=target?Math.max(0,sum-target):0;
+ $('total').textContent=rupiah(sum);$('remaining').textContent=rupiah(Math.max(0,target-sum));$('targetText').textContent='Target: '+rupiah(target);
+ $('progress').style.width=pct+'%';$('progressText').textContent=Math.floor(pct)+'% dari target';
+ $('bonusProgress').style.width=(target?Math.min(100,bonus/target*100):0)+'%';$('bonusText').textContent=bonus?rupiah(bonus)+' bonus terkumpul (bar penuh pada bonus sebesar satu target).':'Bonus akan terisi setelah target utama penuh.';
+ let p=currentPokemon(),stage=target?Math.floor(sum/target)+1:1;
+ $('pokeImg').src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`;$('pokeName').textContent=p.name;
+ $('stage').textContent='Tahap '+stage+' · '+(sum>=target&&target?'Target tercapai!':'Menuju target berikutnya');
+ $('pokeMessage').textContent=sum===0?'Ayo mulai menabung!':sum>=target?'Hebat! Pokémon baru menyemangatimu!':'Kamu hebat! Sedikit demi sedikit jadi bukit!';
+ $('count').textContent=data.entries.length+' catatan';
+ renderMap();
+ $('entries').innerHTML='';
+ if(!data.entries.length){$('entries').innerHTML='<tr><td colspan="4" class="empty">Belum ada catatan. Yuk mulai menabung!</td></tr>'}
+ [...data.entries].reverse().forEach(e=>{let tr=document.createElement('tr');for(let val of [e.date||'-',e.note||'-',rupiah(e.amount)]){let td=document.createElement('td');td.textContent=val;tr.appendChild(td)}
+ let td=document.createElement('td'),b=document.createElement('button');b.textContent='Hapus';b.className='danger';b.style.padding='5px 8px';b.onclick=()=>{if(confirm('Hapus catatan ini?')){data.entries=data.entries.filter(x=>x.id!==e.id);save();render()}};td.appendChild(b);tr.appendChild(td);$('entries').appendChild(tr)});
+}
+$('date').value=new Date().toISOString().slice(0,10);
+$('saveProfile').onclick=()=>{data.owner=$('owner').value.trim();data.target=Math.max(0,Number($('target').value)||0);save();render();$('notice').textContent='Profil dan target disimpan!'};
+$('add').onclick=()=>{let amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0){$('notice').textContent='Masukkan jumlah yang benar.';return}
+ let before=total(),after=before+amount;data.entries.push({id:Date.now()+Math.random(),amount,date:$('date').value,note:$('note').value.trim()||'Tabungan'});save();render();
+ $('notice').textContent= data.target&&Math.floor(after/data.target)>Math.floor(before/data.target)?'🎉 TARGET PENUH! Pokémon baru datang menyemangatimu!':'✨ Semangat! Tabungan bertambah '+rupiah(amount);
+ let sprite=$('pokeImg');sprite.classList.remove('jump');void sprite.offsetWidth;sprite.classList.add('jump');
+ $('amount').value='';$('note').value='';
+};
+$('clear').onclick=()=>{if(confirm('Yakin hapus seluruh profil dan catatan? Tindakan ini tidak bisa dibatalkan.')){data=fresh();save();render();$('notice').textContent='Semua data dihapus.'}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cadangan-poketabungan.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let x=JSON.parse(await f.text());if(!Array.isArray(x.entries))throw Error();data={...fresh(),...x};save();render();alert('Cadangan berhasil dipulihkan.')}catch{alert('File cadangan tidak valid.')}e.target.value=''};
+$('setPin').onclick=()=>{let p=$('newPin').value;if(!/^\d{4,12}$/.test(p)){alert('PIN harus 4–12 angka.');return}data.pin=p;save();$('newPin').value='';alert('PIN disimpan.')};
+$('removePin').onclick=()=>{data.pin='';save();alert('PIN dinonaktifkan.')};
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';$('ocrText').value=''};
+$('scan').onclick=async()=>{let f=$('photo').files[0];if(!f){alert('Pilih atau ambil foto buku tabungan dahulu.');return}
+ $('scan').disabled=true;$('scan').textContent='Sedang membaca...';
+ try{if(!window.Tesseract){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+ let result=await Tesseract.recognize(f,'eng');$('ocrText').value=result.data.text;alert('Selesai membaca. Periksa angka karena OCR bisa keliru.')}
+ catch(err){alert('OCR gagal. Pastikan internet aktif, atau isi jumlah secara manual.')}
+ finally{$('scan').disabled=false;$('scan').textContent='Baca teks foto (OCR)'}};
+$('useOcr').onclick=()=>{let nums=($('ocrText').value.match(/\d[\d., ]{2,}/g)||[]).map(s=>Number(s.replace(/[^\d]/g,''))).filter(n=>n>0);if(!nums.length){alert('Tidak menemukan angka. Ketik jumlah secara manual pada kolom catat tabungan.');return}
+ $('amount').value=Math.max(...nums);$('note').value='Dari foto buku tabungan (periksa angka)';$('amount').scrollIntoView({behavior:'smooth',block:'center'})};
+function gate(){if(data.pin){$('app').classList.add('hidden');$('lockScreen').classList.remove('hidden')}}
+$('unlockBtn').onclick=()=>{if($('pinIn').value===data.pin){$('lockScreen').classList.add('hidden');$('app').classList.remove('hidden');$('lockMsg').textContent=''}else $('lockMsg').textContent='PIN salah.'};
+render();gate();
+</script>
+</body></html>
